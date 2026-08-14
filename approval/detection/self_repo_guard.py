@@ -547,6 +547,16 @@ def detect_self_repo_git_mutation(
     root = source_root if source_root is not None else get_running_source_root()
     if root is None or not command:
         return False, None
+
+    # The CLI updater rewrites this checkout without looking like a Git mutation.
+    # Block that terminal path before it can mix modules in the live process.
+    if re.search(
+        r"(?<![A-Za-z0-9_-])(?:hermes(?:\.exe)?|hermes_cli\.main)\s+update(?:\s|$)",
+        command,
+        re.IGNORECASE,
+    ):
+        return True, _block_message("hermes update", root)
+
     root = _resolve(str(root), Path("/"))
     operation = _find_mutation(command, _resolve(cwd or "/", Path("/")), root)
     return (True, _block_message(operation, root)) if operation is not None else (False, None)
