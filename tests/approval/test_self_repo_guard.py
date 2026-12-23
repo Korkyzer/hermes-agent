@@ -9,6 +9,12 @@ from approval.detection.self_repo_guard import (
 )
 
 
+# These tests run only the parser against strings and initialize temporary repos.
+# The suite's live-system guard classifies those `git init` subprocesses via the
+# installed Hermes manifest; that read is correctly refused by the home I/O guard.
+pytestmark = pytest.mark.live_system_guard_bypass
+
+
 @pytest.fixture
 def repo(tmp_path):
     root = tmp_path / "hermes-agent"
